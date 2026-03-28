@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ChallengeHQ — Community Challenge Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #080b14;
+  --surface: #0e1220;
+  --surface2: #131829;
+  --surface3: #1a2035;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --accent: #00e5ff;
+  --accent2: #00b8d4;
+  --accent-dim: rgba(0,229,255,0.12);
+  --gold: #ffd700;
+  --gold-dim: rgba(255,215,0,0.12);
+  --silver: #c0c0c0;
+  --bronze: #cd7f32;
+  --green: #00ff88;
+  --green-dim: rgba(0,255,136,0.1);
+  --red: #ff4757;
+  --red-dim: rgba(255,71,87,0.1);
+  --amber: #ffaa00;
+  --amber-dim: rgba(255,170,0,0.1);
+  --text: #e8edf5;
+  --muted: #6b7594;
+  --muted2: #3d4560;
+  --pro: #ff6b35;
+  --pro-dim: rgba(255,107,53,0.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Cabinet Grotesk',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* grid bg */
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+
+.app{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:0 20px 80px;}
+
+/* header */
+header{padding:36px 0 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:38px;height:38px;border-radius:10px;background:var(--accent-dim);border:1px solid rgba(0,229,255,0.3);display:flex;align-items:center;justify-content:center;font-size:20px;}
+.logo-name{font-family:'Clash Display',sans-serif;font-size:18px;font-weight:700;color:var(--accent);letter-spacing:0.02em;}
+.tier-badge{display:flex;align-items:center;gap:8px;}
+.badge{font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:0.06em;text-transform:uppercase;}
+.badge-free{background:var(--surface3);color:var(--muted);border:0.5px solid var(--border2);}
+.badge-pro{background:var(--pro-dim);color:var(--pro);border:0.5px solid rgba(255,107,53,0.3);}
+.upgrade-btn{font-size:12px;font-weight:700;color:var(--pro);border:0.5px solid rgba(255,107,53,0.4);border-radius:20px;padding:6px 16px;background:var(--pro-dim);cursor:pointer;transition:all 0.2s;letter-spacing:0.03em;}
+.upgrade-btn:hover{background:rgba(255,107,53,0.22);}
+
+/* nav tabs */
+.nav{display:flex;gap:4px;background:var(--surface);border:0.5px solid var(--border);border-radius:12px;padding:4px;margin-bottom:24px;overflow-x:auto;}
+.nav-btn{flex:1;min-width:100px;padding:9px 16px;border-radius:8px;border:none;background:transparent;color:var(--muted);font-family:'Cabinet Grotesk',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.nav-btn.active{background:var(--surface3);color:var(--text);font-weight:700;}
+
+/* cards */
+.card{background:var(--surface);border:0.5px solid var(--border);border-radius:16px;padding:22px;margin-bottom:14px;}
+.card-accent{border-color:rgba(0,229,255,0.2);}
+
+.section-label{font-family:'Clash Display',sans-serif;font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
+
+/* challenge cards */
+.challenge-card{background:var(--surface2);border:0.5px solid var(--border);border-radius:12px;padding:18px;margin-bottom:10px;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;}
+.challenge-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);border-radius:3px 0 0 3px;}
+.challenge-card:hover{border-color:var(--border2);transform:translateY(-1px);}
+.challenge-card.inactive::before{background:var(--muted2);}
+.ch-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px;}
+.ch-title{font-family:'Clash Display',sans-serif;font-size:16px;font-weight:600;color:var(--text);}
+.ch-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;}
+.ch-tag{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;}
+.tag-active{background:var(--green-dim);color:var(--green);}
+.tag-ended{background:var(--surface3);color:var(--muted);}
+.tag-days{background:var(--accent-dim);color:var(--accent);}
+.ch-progress-wrap{margin-top:12px;}
+.ch-progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px;}
+.progress-bar{height:6px;background:var(--surface3);border-radius:6px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--accent);border-radius:6px;transition:width 0.6s ease;}
+.progress-fill.gold{background:var(--gold);}
+.ch-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+.ch-stat{text-align:center;background:var(--surface3);border-radius:8px;padding:8px;}
+.ch-stat-num{font-family:'Clash Display',sans-serif;font-size:18px;font-weight:700;color:var(--text);}
+.ch-stat-label{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* create form */
+input,textarea,select{width:100%;background:var(--surface2);border:0.5px solid var(--border2);border-radius:10px;color:var(--text);font-family:'Cabinet Grotesk',sans-serif;font-size:14px;padding:12px 16px;outline:none;transition:border-color 0.2s;}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);}
+input::placeholder,textarea::placeholder{color:var(--muted2);}
+select option{background:var(--surface2);}
+.form-group{margin-bottom:14px;}
+.form-label{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;display:block;letter-spacing:0.04em;text-transform:uppercase;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+/* buttons */
+.btn{padding:12px 24px;border-radius:10px;border:none;font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:all 0.2s;letter-spacing:0.02em;}
+.btn-primary{background:var(--accent);color:#000;}
+.btn-primary:hover{opacity:0.88;transform:translateY(-1px);}
+.btn-secondary{background:transparent;border:0.5px solid var(--border2);color:var(--muted);}
+.btn-secondary:hover{color:var(--text);border-color:var(--border2);}
+.btn-danger{background:var(--red-dim);color:var(--red);border:0.5px solid rgba(255,71,87,0.3);}
+.btn-pro{background:var(--pro);color:#fff;}
+.btn-pro:hover{opacity:0.88;}
+.btn-full{width:100%;}
+
+/* checkin */
+.checkin-card{background:var(--surface2);border:0.5px solid var(--border);border-radius:12px;padding:16px;margin-bottom:8px;display:flex;align-items:center;gap:14px;}
+.checkin-avatar{width:40px;height:40px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:var(--accent);flex-shrink:0;border:1px solid var(--border2);}
+.checkin-info{flex:1;}
+.checkin-name{font-weight:700;font-size:14px;}
+.checkin-time{font-size:12px;color:var(--muted);margin-top:2px;}
+.checkin-streak{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--amber);}
+.streak-fire{font-size:16px;}
+
+/* leaderboard */
+.lb-row{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface2);border:0.5px solid var(--border);border-radius:10px;margin-bottom:6px;transition:all 0.2s;cursor:pointer;}
+.lb-row:hover{border-color:var(--border2);}
+.lb-row.top1{background:rgba(255,215,0,0.06);border-color:rgba(255,215,0,0.2);}
+.lb-row.top2{background:rgba(192,192,192,0.05);border-color:rgba(192,192,192,0.15);}
+.lb-row.top3{background:rgba(205,127,50,0.05);border-color:rgba(205,127,50,0.15);}
+.lb-rank{font-family:'Clash Display',sans-serif;font-size:16px;font-weight:700;min-width:32px;text-align:center;}
+.rank-1{color:var(--gold);}
+.rank-2{color:var(--silver);}
+.rank-3{color:var(--bronze);}
+.rank-other{color:var(--muted);}
+.lb-avatar{width:36px;height:36px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--accent);flex-shrink:0;}
+.lb-name{flex:1;font-weight:600;font-size:14px;}
+.lb-score{font-family:'Clash Display',sans-serif;font-size:15px;font-weight:700;color:var(--accent);}
+.lb-streak{font-size:12px;color:var(--amber);margin-left:8px;}
+
+/* pro leaderboard extras */
+.lb-detail{display:none;background:var(--surface3);border-radius:0 0 10px 10px;padding:12px 16px;margin-top:-6px;margin-bottom:6px;border:0.5px solid var(--border);border-top:none;}
+.lb-detail.open{display:block;}
+.lb-detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.lb-detail-item{text-align:center;}
+.lb-detail-num{font-family:'Clash Display',sans-serif;font-size:16px;font-weight:700;color:var(--text);}
+.lb-detail-label{font-size:11px;color:var(--muted);margin-top:2px;}
+.badge-row{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+.member-badge{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;}
+.mb-streak{background:var(--amber-dim);color:var(--amber);}
+.mb-perfect{background:var(--green-dim);color:var(--green);}
+.mb-early{background:var(--accent-dim);color:var(--accent);}
+.mb-top{background:var(--gold-dim);color:var(--gold);}
+
+/* analytics */
+.analytics-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px;}
+.analytics-card{background:var(--surface2);border:0.5px solid var(--border);border-radius:12px;padding:16px;}
+.analytics-num{font-family:'Clash Display',sans-serif;font-size:28px;font-weight:700;color:var(--text);}
+.analytics-label{font-size:12px;color:var(--muted);margin-top:4px;}
+.analytics-change{font-size:12px;font-weight:600;margin-top:6px;}
+.change-up{color:var(--green);}
+.change-down{color:var(--red);}
+
+/* reminder */
+.reminder-card{background:var(--surface2);border:0.5px solid var(--border);border-radius:12px;padding:16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.reminder-info{flex:1;}
+.reminder-title{font-weight:700;font-size:14px;}
+.reminder-time{font-size:12px;color:var(--muted);margin-top:3px;}
+.toggle{width:44px;height:24px;border-radius:12px;background:var(--surface3);border:0.5px solid var(--border2);position:relative;cursor:pointer;transition:background 0.2s;flex-shrink:0;}
+.toggle.on{background:var(--green);}
+.toggle::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;left:3px;transition:left 0.2s;}
+.toggle.on::after{left:23px;}
+
+/* branding */
+.branding-preview{background:var(--surface2);border:0.5px solid var(--border);border-radius:12px;padding:20px;text-align:center;margin-bottom:16px;}
+.color-picker-row{display:flex;gap:10px;align-items:center;margin-top:8px;}
+.color-swatch{width:32px;height:32px;border-radius:8px;border:2px solid var(--border2);cursor:pointer;}
+
+/* pro lock overlay */
+.pro-lock{text-align:center;padding:32px 20px;background:var(--surface);border:0.5px solid rgba(255,107,53,0.2);border-radius:16px;margin-top:8px;}
+.pro-lock-icon{font-size:32px;margin-bottom:12px;}
+.pro-lock h3{font-family:'Clash Display',sans-serif;font-size:18px;font-weight:700;margin-bottom:8px;}
+.pro-lock p{font-size:14px;color:var(--muted);margin-bottom:20px;line-height:1.6;}
+
+/* modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:0.5px solid var(--border2);border-radius:20px;padding:28px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;}
+.modal h2{font-family:'Clash Display',sans-serif;font-size:22px;font-weight:700;margin-bottom:6px;}
+.modal-sub{font-size:14px;color:var(--muted);margin-bottom:20px;}
+.modal-close{float:right;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;margin-top:-4px;}
+
+/* checkin form */
+.checkin-input-row{display:flex;gap:10px;margin-bottom:16px;}
+.checkin-input-row input{flex:1;}
+
+/* empty state */
+.empty{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty-icon{font-size:36px;margin-bottom:12px;}
+.empty p{font-size:14px;line-height:1.6;}
+
+/* toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface3);border:0.5px solid var(--border2);border-radius:12px;padding:12px 20px;font-size:14px;font-weight:600;z-index:200;transition:transform 0.3s;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.success{border-color:rgba(0,255,136,0.3);color:var(--green);}
+.toast.error{border-color:rgba(255,71,87,0.3);color:var(--red);}
+
+@media(max-width:540px){
+  .form-row{grid-template-columns:1fr;}
+  .analytics-grid{grid-template-columns:1fr;}
+  .lb-detail-grid{grid-template-columns:repeat(2,1fr);}
+  .ch-stats{grid-template-columns:repeat(3,1fr);}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🏆</div>
+    <span class="logo-name">ChallengeHQ</span>
+  </div>
+  <div class="tier-badge">
+    <span class="badge badge-free" id="tierBadge">FREE</span>
+    <button class="upgrade-btn" id="upgradeBtn" onclick="togglePro()">Upgrade to Pro ✦</button>
+  </div>
+</header>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showTab('challenges')">Challenges</button>
+  <button class="nav-btn" onclick="showTab('checkin')">Check-in</button>
+  <button class="nav-btn" onclick="showTab('leaderboard')">Leaderboard</button>
+  <button class="nav-btn" onclick="showTab('analytics')">Analytics ✦</button>
+  <button class="nav-btn" onclick="showTab('reminders')">Reminders ✦</button>
+  <button class="nav-btn" onclick="showTab('branding')">Branding ✦</button>
+</div>
+
+<!-- CHALLENGES TAB -->
+<div id="tab-challenges">
+  <div class="card card-accent" style="margin-bottom:14px;">
+    <div class="section-label">Create New Challenge</div>
+    <div class="form-group">
+      <label class="form-label">Challenge Name</label>
+      <input type="text" id="chName" placeholder="e.g. 30 Day Fitness Challenge"/>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Duration (days)</label>
+        <input type="number" id="chDays" placeholder="30" min="1" max="365"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select id="chCat">
+          <option value="fitness">Fitness</option>
+          <option value="business">Business</option>
+          <option value="trading">Trading</option>
+          <option value="learning">Learning</option>
+          <option value="mindset">Mindset</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Daily Task Description</label>
+      <textarea id="chTask" placeholder="What should members do every day to check in?" rows="2"></textarea>
+    </div>
+    <div id="proCreateFields" style="display:none;">
+      <div class="form-group">
+        <label class="form-label">✦ Pro — Custom Brand Color</label>
+        <input type="color" id="chColor" value="#00e5ff" style="height:44px;padding:4px 8px;cursor:pointer;"/>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="createChallenge()" style="margin-top:4px;">+ Create Challenge</button>
+  </div>
+
+  <div class="section-label">Active Challenges</div>
+  <div id="challengeList"></div>
+</div>
+
+<!-- CHECKIN TAB -->
+<div id="tab-checkin" style="display:none;">
+  <div class="card card-accent">
+    <div class="section-label">Daily Check-in</div>
+    <div class="form-group">
+      <label class="form-label">Your Name</label>
+      <input type="text" id="ciName" placeholder="Enter your name"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Select Challenge</label>
+      <select id="ciChallenge"></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Today's Note (optional)</label>
+      <textarea id="ciNote" placeholder="Share what you did today..." rows="2"></textarea>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="doCheckin()">✅ Check In Today</button>
+  </div>
+  <div class="section-label" style="margin-top:20px;">Recent Check-ins</div>
+  <div id="checkinList"></div>
+</div>
+
+<!-- LEADERBOARD TAB -->
+<div id="tab-leaderboard" style="display:none;">
+  <div class="card" style="margin-bottom:14px;">
+    <div class="section-label">Select Challenge</div>
+    <select id="lbChallenge" onchange="renderLeaderboard()"></select>
+  </div>
+  <div id="leaderboardList"></div>
+</div>
+
+<!-- ANALYTICS TAB (PRO) -->
+<div id="tab-analytics" style="display:none;">
+  <div id="analyticsContent"></div>
+</div>
+
+<!-- REMINDERS TAB (PRO) -->
+<div id="tab-reminders" style="display:none;">
+  <div id="remindersContent"></div>
+</div>
+
+<!-- BRANDING TAB (PRO) -->
+<div id="tab-branding" style="display:none;">
+  <div id="brandingContent"></div>
+</div>
+
+</div>
+
+<!-- Pro upgrade modal -->
+<div class="modal-overlay" id="proModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2>Upgrade to Pro ✦</h2>
+    <p class="modal-sub">Unlock the full ChallengeHQ experience for your community.</p>
+    <div style="margin-bottom:20px;">
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px;"><span style="color:var(--green);font-size:16px;">✓</span> Unlimited challenges</div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px;"><span style="color:var(--green);font-size:16px;">✓</span> Interactive leaderboard with member profiles & badges</div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px;"><span style="color:var(--green);font-size:16px;">✓</span> Automated daily reminders to members</div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px;"><span style="color:var(--green);font-size:16px;">✓</span> Full analytics dashboard</div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px;"><span style="color:var(--green);font-size=16px;">✓</span> Custom branding & colors</div>
+      </div>
+    </div>
+    <div style="background:var(--surface2);border-radius:12px;padding:16px;margin-bottom:20px;text-align:center;">
+      <div style="font-family:'Clash Display',sans-serif;font-size:32px;font-weight:700;color:var(--pro);">$9<span style="font-size:16px;color:var(--muted);">/month</span></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px;">Cancel anytime</div>
+    </div>
+    <button class="btn btn-pro btn-full" onclick="activatePro()">Activate Pro — $9/mo</button>
+    <button class="btn btn-secondary btn-full" onclick="closeModal()" style="margin-top:8px;">Maybe later</button>
+  </div>
+</div>
+
+<!-- toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const FREE_CHALLENGE_LIMIT = 2;
+let isPro = localStorage.getItem('chq_pro') === 'true';
+let challenges = JSON.parse(localStorage.getItem('chq_challenges') || '[]');
+let checkins = JSON.parse(localStorage.getItem('chq_checkins') || '[]');
+let reminders = JSON.parse(localStorage.getItem('chq_reminders') || JSON.stringify([
+  {id:1, title:'Morning check-in reminder', time:'08:00 AM', on: true},
+  {id:2, title:'Evening reminder', time:'08:00 PM', on: false},
+  {id:3, title:'Streak at risk alert', time:'06:00 PM', on: true},
+]));
+let brandColor = localStorage.getItem('chq_color') || '#00e5ff';
+
+function save(){
+  localStorage.setItem('chq_challenges', JSON.stringify(challenges));
+  localStorage.setItem('chq_checkins', JSON.stringify(checkins));
+  localStorage.setItem('chq_reminders', JSON.stringify(reminders));
+}
+
+function showToast(msg, type='success'){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+function showTab(name){
+  ['challenges','checkin','leaderboard','analytics','reminders','branding'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display = t===name?'block':'none';
+  });
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>{
+    b.classList.toggle('active', b.getAttribute('onclick').includes(name));
+  });
+  if(name==='checkin') renderCheckinSelect();
+  if(name==='leaderboard'){renderLbSelect();renderLeaderboard();}
+  if(name==='analytics') renderAnalytics();
+  if(name==='reminders') renderReminders();
+  if(name==='branding') renderBranding();
+}
+
+function togglePro(){
+  if(isPro){isPro=false;localStorage.removeItem('chq_pro');updateProUI();showToast('Switched to Free plan','error');}
+  else{document.getElementById('proModal').classList.add('open');}
+}
+function activatePro(){
+  isPro=true;localStorage.setItem('chq_pro','true');
+  updateProUI();closeModal();
+  showToast('Pro activated! All features unlocked ✦');
+}
+function closeModal(){document.getElementById('proModal').classList.remove('open');}
+function updateProUI(){
+  document.getElementById('tierBadge').textContent = isPro?'PRO':'FREE';
+  document.getElementById('tierBadge').className = 'badge '+(isPro?'badge-pro':'badge-free');
+  document.getElementById('upgradeBtn').textContent = isPro?'Pro Active ✦':'Upgrade to Pro ✦';
+  document.getElementById('proCreateFields').style.display = isPro?'block':'none';
+}
+updateProUI();
+
+function createChallenge(){
+  const name = document.getElementById('chName').value.trim();
+  const days = parseInt(document.getElementById('chDays').value) || 30;
+  const cat = document.getElementById('chCat').value;
+  const task = document.getElementById('chTask').value.trim();
+  if(!name){showToast('Enter a challenge name','error');return;}
+  if(!isPro && challenges.filter(c=>c.active).length >= FREE_CHALLENGE_LIMIT){
+    document.getElementById('proModal').classList.add('open');return;
+  }
+  const color = isPro ? document.getElementById('chColor').value : '#00e5ff';
+  challenges.push({id:Date.now(),name,days,cat,task,color,active:true,created:new Date().toISOString(),participants:[]});
+  save();
+  document.getElementById('chName').value='';
+  document.getElementById('chDays').value='';
+  document.getElementById('chTask').value='';
+  renderChallenges();
+  showToast('Challenge created! 🏆');
+}
+
+function renderChallenges(){
+  const el = document.getElementById('challengeList');
+  if(!challenges.length){
+    el.innerHTML=`<div class="empty"><div class="empty-icon">🏁</div><p>No challenges yet.<br>Create your first one above!</p></div>`;return;
+  }
+  el.innerHTML = challenges.map(c=>{
+    const cins = checkins.filter(ci=>ci.challengeId===c.id);
+    const uniqueMembers = [...new Set(cins.map(ci=>ci.name))].length;
+    const todayCount = cins.filter(ci=>new Date(ci.date).toDateString()===new Date().toDateString()).length;
+    const elapsed = Math.floor((Date.now()-new Date(c.created))/(1000*60*60*24))+1;
+    const pct = Math.min(100,Math.round((elapsed/c.days)*100));
+    const catEmoji = {fitness:'💪',business:'💼',trading:'📈',learning:'📚',mindset:'🧠',custom:'⭐'}[c.cat]||'⭐';
+    return `<div class="challenge-card ${c.active?'':'inactive'}">
+      <div class="ch-header">
+        <div>
+          <div class="ch-title">${catEmoji} ${c.name}</div>
+          <div class="ch-meta">
+            <span class="ch-tag ${c.active?'tag-active':'tag-ended'}">${c.active?'Active':'Ended'}</span>
+            <span class="ch-tag tag-days">Day ${Math.min(elapsed,c.days)} of ${c.days}</span>
+          </div>
+        </div>
+        <button class="btn btn-danger" style="font-size:12px;padding:6px 12px;" onclick="endChallenge(${c.id})">${c.active?'End':'Delete'}</button>
+      </div>
+      ${c.task?`<div style="font-size:13px;color:var(--muted);margin-bottom:10px;">📋 ${c.task}</div>`:''}
+      <div class="ch-progress-wrap">
+        <div class="ch-progress-label"><span>Progress</span><span>${pct}%</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${c.color||'var(--accent)'};"></div></div>
+      </div>
+      <div class="ch-stats">
+        <div class="ch-stat"><div class="ch-stat-num">${uniqueMembers}</div><div class="ch-stat-label">Members</div></div>
+        <div class="ch-stat"><div class="ch-stat-num">${todayCount}</div><div class="ch-stat-label">Today</div></div>
+        <div class="ch-stat"><div class="ch-stat-num">${cins.length}</div><div class="ch-stat-label">Total</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+renderChallenges();
+
+function endChallenge(id){
+  const idx = challenges.findIndex(c=>c.id===id);
+  if(challenges[idx].active){challenges[idx].active=false;}
+  else{challenges.splice(idx,1);}
+  save();renderChallenges();showToast('Challenge updated');
+}
+
+function renderCheckinSelect(){
+  const sel = document.getElementById('ciChallenge');
+  const active = challenges.filter(c=>c.active);
+  sel.innerHTML = active.length ? active.map(c=>`<option value="${c.id}">${c.name}</option>`).join('') : '<option>No active challenges</option>';
+}
+
+function doCheckin(){
+  const name = document.getElementById('ciName').value.trim();
+  const cid = parseInt(document.getElementById('ciChallenge').value);
+  const note = document.getElementById('ciNote').value.trim();
+  if(!name){showToast('Enter your name','error');return;}
+  if(!cid){showToast('Select a challenge','error');return;}
+  const todayKey = new Date().toDateString();
+  const alreadyCheckedIn = checkins.some(ci=>ci.name===name&&ci.challengeId===cid&&new Date(ci.date).toDateString()===todayKey);
+  if(alreadyCheckedIn){showToast('Already checked in today!','error');return;}
+  const streak = getStreak(name, cid) + 1;
+  checkins.unshift({id:Date.now(),name,challengeId:cid,note,date:new Date().toISOString(),streak});
+  save();
+  document.getElementById('ciName').value='';
+  document.getElementById('ciNote').value='';
+  renderCheckinList();
+  showToast(`Check-in recorded! 🔥 ${streak} day streak`);
+}
+
+function getStreak(name, cid){
+  const userCheckins = checkins.filter(ci=>ci.name===name&&ci.challengeId===cid).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  let streak=0;
+  let checkDate = new Date();
+  checkDate.setDate(checkDate.getDate()-1);
+  for(const ci of userCheckins){
+    if(new Date(ci.date).toDateString()===checkDate.toDateString()){streak++;checkDate.setDate(checkDate.getDate()-1);}
+    else break;
+  }
+  return streak;
+}
+
+function renderCheckinList(){
+  const el = document.getElementById('checkinList');
+  if(!checkins.length){el.innerHTML=`<div class="empty"><div class="empty-icon">✅</div><p>No check-ins yet.<br>Be the first to check in!</p></div>`;return;}
+  el.innerHTML = checkins.slice(0,20).map(ci=>{
+    const ch = challenges.find(c=>c.id===ci.challengeId);
+    const initials = ci.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+    const timeAgo = getTimeAgo(ci.date);
+    return `<div class="checkin-card">
+      <div class="checkin-avatar">${initials}</div>
+      <div class="checkin-info">
+        <div class="checkin-name">${ci.name} <span style="font-size:12px;color:var(--muted);font-weight:400;">in ${ch?ch.name:'Unknown'}</span></div>
+        ${ci.note?`<div style="font-size:13px;color:var(--muted);margin-top:3px;">${ci.note}</div>`:''}
+        <div class="checkin-time">${timeAgo}</div>
+      </div>
+      <div class="checkin-streak"><span class="streak-fire">🔥</span>${ci.streak}</div>
+    </div>`;
+  }).join('');
+}
+
+function getTimeAgo(date){
+  const diff = Date.now()-new Date(date);
+  const mins = Math.floor(diff/60000);
+  if(mins<1) return 'just now';
+  if(mins<60) return `${mins}m ago`;
+  const hrs = Math.floor(mins/60);
+  if(hrs<24) return `${hrs}h ago`;
+  return `${Math.floor(hrs/24)}d ago`;
+}
+
+function renderLbSelect(){
+  const sel = document.getElementById('lbChallenge');
+  sel.innerHTML = challenges.length ? challenges.map(c=>`<option value="${c.id}">${c.name}</option>`).join('') : '<option>No challenges</option>';
+}
+
+function renderLeaderboard(){
+  const cid = parseInt(document.getElementById('lbChallenge').value);
+  const el = document.getElementById('leaderboardList');
+  if(!cid){el.innerHTML='';return;}
+  const cins = checkins.filter(ci=>ci.challengeId===cid);
+  const memberMap = {};
+  cins.forEach(ci=>{
+    if(!memberMap[ci.name]) memberMap[ci.name]={name:ci.name,count:0,streak:0,lastCheckin:'',notes:[]};
+    memberMap[ci.name].count++;
+    if(ci.streak>memberMap[ci.name].streak) memberMap[ci.name].streak=ci.streak;
+    if(!memberMap[ci.name].lastCheckin||new Date(ci.date)>new Date(memberMap[ci.name].lastCheckin)) memberMap[ci.name].lastCheckin=ci.date;
+    if(ci.note) memberMap[ci.name].notes.push(ci.note);
+  });
+  const sorted = Object.values(memberMap).sort((a,b)=>b.count-a.count);
+  if(!sorted.length){el.innerHTML=`<div class="empty"><div class="empty-icon">🏆</div><p>No check-ins yet for this challenge.</p></div>`;return;}
+  const rankEmoji = ['🥇','🥈','🥉'];
+  el.innerHTML = sorted.map((m,i)=>{
+    const initials = m.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+    const rankClass = i===0?'top1':i===1?'top2':i===2?'top3':'';
+    const rankColor = i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-other';
+    const rankDisplay = i<3?rankEmoji[i]:`#${i+1}`;
+    if(isPro){
+      const badges = [];
+      if(m.streak>=7) badges.push('<span class="member-badge mb-streak">🔥 7-day streak</span>');
+      if(m.count===parseInt((challenges.find(c=>c.id===cid)||{days:30}).days)) badges.push('<span class="member-badge mb-perfect">⭐ Perfect</span>');
+      if(i===0) badges.push('<span class="member-badge mb-top">👑 Top Member</span>');
+      const completion = Math.round((m.count/((challenges.find(c=>c.id===cid)||{days:30}).days))*100);
+      return `<div class="lb-row ${rankClass}" onclick="toggleLbDetail('lb-detail-${i}')">
+        <div class="lb-rank ${rankColor}">${rankDisplay}</div>
+        <div class="lb-avatar">${initials}</div>
+        <div class="lb-name">${m.name}</div>
+        <div style="font-size:11px;color:var(--muted);">${completion}% done</div>
+        <div class="lb-score">${m.count} days</div>
+        <div class="lb-streak">🔥${m.streak}</div>
+      </div>
+      <div class="lb-detail" id="lb-detail-${i}">
+        <div class="lb-detail-grid">
+          <div class="lb-detail-item"><div class="lb-detail-num">${m.count}</div><div class="lb-detail-label">Check-ins</div></div>
+          <div class="lb-detail-item"><div class="lb-detail-num">${m.streak}</div><div class="lb-detail-label">Best streak</div></div>
+          <div class="lb-detail-item"><div class="lb-detail-num">${completion}%</div><div class="lb-detail-label">Completion</div></div>
+          <div class="lb-detail-item"><div class="lb-detail-num">${getTimeAgo(m.lastCheckin)}</div><div class="lb-detail-label">Last active</div></div>
+        </div>
+        ${badges.length?`<div class="badge-row">${badges.join('')}</div>`:''}
+        ${m.notes.length?`<div style="margin-top:10px;font-size:13px;color:var(--muted);">Latest note: "${m.notes[m.notes.length-1]}"</div>`:''}
+      </div>`;
+    } else {
+      return `<div class="lb-row ${rankClass}">
+        <div class="lb-rank ${rankColor}">${rankDisplay}</div>
+        <div class="lb-avatar">${initials}</div>
+        <div class="lb-name">${m.name}</div>
+        <div class="lb-score">${m.count} days</div>
+        <div class="lb-streak">🔥${m.streak}</div>
+      </div>`;
+    }
+  }).join('');
+}
+
+function toggleLbDetail(id){
+  if(!isPro) return;
+  document.getElementById(id).classList.toggle('open');
+}
+
+function renderAnalytics(){
+  const el = document.getElementById('analyticsContent');
+  if(!isPro){
+    el.innerHTML=`<div class="pro-lock"><div class="pro-lock-icon">📊</div><h3>Analytics Dashboard</h3><p>See check-in trends, retention rates, most active members, and challenge completion stats.</p><button class="btn btn-pro" onclick="document.getElementById('proModal').classList.add('open')">Unlock with Pro — $9/mo</button></div>`;
+    return;
+  }
+  const totalCheckins = checkins.length;
+  const uniqueMembers = [...new Set(checkins.map(c=>c.name))].length;
+  const todayCheckins = checkins.filter(c=>new Date(c.date).toDateString()===new Date().toDateString()).length;
+  const avgStreak = checkins.length ? Math.round(checkins.reduce((a,c)=>a+c.streak,0)/checkins.length) : 0;
+  const activeChallenges = challenges.filter(c=>c.active).length;
+  const last7 = [];
+  for(let i=6;i>=0;i--){
+    const d = new Date();d.setDate(d.getDate()-i);
+    last7.push({day:d.toLocaleDateString('en',{weekday:'short'}),count:checkins.filter(c=>new Date(c.date).toDateString()===d.toDateString()).length});
+  }
+  const maxCount = Math.max(...last7.map(d=>d.count),1);
+  el.innerHTML=`
+    <div class="analytics-grid">
+      <div class="analytics-card"><div class="analytics-num">${totalCheckins}</div><div class="analytics-label">Total check-ins</div></div>
+      <div class="analytics-card"><div class="analytics-num">${uniqueMembers}</div><div class="analytics-label">Unique members</div></div>
+      <div class="analytics-card"><div class="analytics-num">${todayCheckins}</div><div class="analytics-label">Today's check-ins</div></div>
+      <div class="analytics-card"><div class="analytics-num">${avgStreak}</div><div class="analytics-label">Avg streak (days)</div></div>
+    </div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="section-label">Check-ins last 7 days</div>
+      <div style="display:flex;align-items:flex-end;gap:8px;height:120px;padding-top:8px;">
+        ${last7.map(d=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div style="width:100%;background:var(--accent);border-radius:4px 4px 0 0;height:${Math.round((d.count/maxCount)*90)+10}px;min-height:10px;opacity:0.85;"></div>
+          <div style="font-size:11px;color:var(--muted);">${d.day}</div>
+          <div style="font-size:11px;font-weight:700;">${d.count}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-label">Active challenges: ${activeChallenges}</div>
+      ${challenges.filter(c=>c.active).map(c=>{
+        const cins = checkins.filter(ci=>ci.challengeId===c.id);
+        const members = [...new Set(cins.map(ci=>ci.name))].length;
+        const elapsed = Math.floor((Date.now()-new Date(c.created))/(1000*60*60*24))+1;
+        const pct = Math.min(100,Math.round((elapsed/c.days)*100));
+        return `<div style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span style="font-weight:600;">${c.name}</span><span style="color:var(--muted);">${members} members · ${cins.length} check-ins</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${c.color||'var(--accent)'}"></div></div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function renderReminders(){
+  const el = document.getElementById('remindersContent');
+  if(!isPro){
+    el.innerHTML=`<div class="pro-lock"><div class="pro-lock-icon">🔔</div><h3>Automated Reminders</h3><p>Set up automatic daily reminders to keep your members engaged and checking in every day.</p><button class="btn btn-pro" onclick="document.getElementById('proModal').classList.add('open')">Unlock with Pro — $9/mo</button></div>`;
+    return;
+  }
+  el.innerHTML=`
+    <div class="card" style="margin-bottom:14px;">
+      <div class="section-label">Reminder Schedule</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Members will receive these reminders to complete their daily check-in.</p>
+      ${reminders.map(r=>`
+        <div class="reminder-card">
+          <div class="reminder-info">
+            <div class="reminder-title">${r.title}</div>
+            <div class="reminder-time">⏰ ${r.time}</div>
+          </div>
+          <div class="toggle ${r.on?'on':''}" onclick="toggleReminder(${r.id})"></div>
+        </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="section-label">Add Custom Reminder</div>
+      <div class="form-row" style="margin-bottom:12px;">
+        <div class="form-group"><label class="form-label">Title</label><input type="text" id="newReminderTitle" placeholder="e.g. Lunch time reminder"/></div>
+        <div class="form-group"><label class="form-label">Time</label><input type="time" id="newReminderTime"/></div>
+      </div>
+      <button class="btn btn-primary" onclick="addReminder()">+ Add Reminder</button>
+    </div>`;
+}
+
+function toggleReminder(id){
+  const r = reminders.find(r=>r.id===id);
+  if(r) r.on=!r.on;
+  save();renderReminders();
+}
+
+function addReminder(){
+  const title = document.getElementById('newReminderTitle').value.trim();
+  const time = document.getElementById('newReminderTime').value;
+  if(!title||!time){showToast('Fill in both fields','error');return;}
+  const [h,m] = time.split(':');
+  const hr = parseInt(h);
+  const ampm = hr>=12?'PM':'AM';
+  const displayHr = hr%12||12;
+  reminders.push({id:Date.now(),title,time:`${displayHr}:${m} ${ampm}`,on:true});
+  save();renderReminders();showToast('Reminder added!');
+}
+
+function renderBranding(){
+  const el = document.getElementById('brandingContent');
+  if(!isPro){
+    el.innerHTML=`<div class="pro-lock"><div class="pro-lock-icon">🎨</div><h3>Custom Branding</h3><p>Customize the colors and branding of your challenge hub to match your community's style.</p><button class="btn btn-pro" onclick="document.getElementById('proModal').classList.add('open')">Unlock with Pro — $9/mo</button></div>`;
+    return;
+  }
+  el.innerHTML=`
+    <div class="card" style="margin-bottom:14px;">
+      <div class="section-label">Brand Color</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">This color will be used for progress bars, accents, and highlights across the app.</p>
+      <div class="color-picker-row">
+        <input type="color" id="brandColorPicker" value="${brandColor}" style="height:44px;padding:4px 8px;cursor:pointer;width:80px;" onchange="updateBrandColor(this.value)"/>
+        <span style="font-size:14px;font-weight:600;" id="brandColorHex">${brandColor}</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-label">Preview</div>
+      <div style="background:var(--surface2);border-radius:12px;padding:16px;">
+        <div style="font-family:'Clash Display',sans-serif;font-size:16px;font-weight:700;margin-bottom:10px;">Sample Challenge</div>
+        <div class="progress-bar"><div class="progress-fill" id="brandPreviewBar" style="width:65%;background:${brandColor};"></div></div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn" style="background:${brandColor};color:#000;font-size:13px;padding:8px 16px;" id="brandPreviewBtn">Check In</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function updateBrandColor(val){
+  brandColor=val;
+  localStorage.setItem('chq_color',val);
+  document.getElementById('brandColorHex').textContent=val;
+  document.getElementById('brandPreviewBar').style.background=val;
+  document.getElementById('brandPreviewBtn').style.background=val;
+}
+</script>
+</body>
+</html>
